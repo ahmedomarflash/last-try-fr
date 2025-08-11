@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Firebase Google Sign-In</title>
+</head>
+<body>
+  <h1>Google Sign-In Test</h1>
+  <button id="googleLogin">Sign in with Google</button>
+  <button id="logout" style="display:none;">Logout</button>
+  <p id="userInfo"></p>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } 
+    from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBFFrmRHo4ltyUe8S_M9-V2KqZPGL_Lsy8",
+    authDomain: "sign-in-project-c4420.firebaseapp.com",
+    projectId: "sign-in-project-c4420",
+    storageBucket: "sign-in-project-c4420.firebasestorage.app",
+    messagingSenderId: "1025112741697",
+    appId: "1:1025112741697:web:187d679c6fbd9ee62633c0",
+    measurementId: "G-NYZGWJ66Q2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  const googleBtn = document.getElementById("googleLogin");
+  const logoutBtn = document.getElementById("logout");
+  const userInfo = document.getElementById("userInfo");
+
+  googleBtn.addEventListener("click", () => {
+    signInWithPopup(auth, provider)
+      .then((result) => {
+        console.log("Signed in:", result.user);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  });
+
+  logoutBtn.addEventListener("click", () => {
+    signOut(auth).catch(console.error);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      userInfo.textContent = `Logged in as: ${user.displayName} (${user.email})`;
+      googleBtn.style.display = "none";
+      logoutBtn.style.display = "inline-block";
+    } else {
+      userInfo.textContent = "Not logged in";
+      googleBtn.style.display = "inline-block";
+      logoutBtn.style.display = "none";
+    }
+  });
+</script>
+</body>
+</html>
